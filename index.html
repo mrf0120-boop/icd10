@@ -83,7 +83,7 @@ svg .dot{fill:#2563eb;stroke:#fff;stroke-width:1.4}svg g.lb text{paint-order:str
 .cp{min-height:48px;border-radius:10px;background:var(--soft);color:var(--blue);font-weight:700;font-size:19px;padding:0 10px;text-align:left;font-variant-numeric:tabular-nums}
 .cp:hover{background:var(--blue);color:var(--on)}
 .cp:disabled{background:none;color:var(--mute);cursor:default;border:1px dashed var(--line)}
-.nm{text-align:left;padding:6px 0;line-height:1.4}.nm small{display:block;color:var(--mute);font-size:14px}.nm i{font-style:normal;color:var(--red);font-size:14px;display:block}
+.nm{line-height:1.4;padding:2px 0}.tx{display:block;width:100%;text-align:left;line-height:1.4;padding:4px 8px;border-radius:8px}.tx:hover{background:var(--soft)}.row.cur .tx:hover{background:var(--bg)}.tx.en{color:var(--mute);font-size:14px}.tx svg{width:15px;height:15px;margin-left:6px;vertical-align:-2px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linejoin:round;opacity:.6}.nm i{font-style:normal;color:var(--red);font-size:14px;display:block;padding:0 8px}
 .ic{height:44px;font-size:22px;color:var(--mute);border-radius:10px}.ic.on{color:var(--red)}.ic:hover{background:var(--soft)}
 .fam{margin:4px 0 12px;padding:12px 14px;background:var(--soft);border-radius:12px}
 .fam p{margin:0 0 6px;font-size:15px;color:var(--mute)}
@@ -92,13 +92,13 @@ svg .dot{fill:#2563eb;stroke:#fff;stroke-width:1.4}svg g.lb text{paint-order:str
 #list>.gh{font-weight:700;font-size:18px;padding:22px 0 8px;border-bottom:2px solid var(--ink)}#list>.gh:first-child{padding-top:14px}
 #more{margin-top:16px}#none{padding:28px 0}
 footer{margin-top:36px;color:var(--mute);font-size:14px}
-#set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:15px}#set label{display:flex;gap:8px;align-items:center;min-height:44px;margin-right:8px}#set input{width:20px;height:20px;accent-color:var(--blue)}
+.tip{color:var(--mute);font-size:14px}#set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:15px}#set label{display:flex;gap:8px;align-items:center;min-height:44px;margin-right:8px}#set input{width:20px;height:20px;accent-color:var(--blue)}
 #set select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 10px;max-width:100%}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;max-width:calc(100vw - 32px);z-index:9;visibility:hidden}#toast.on{visibility:visible}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;max-width:calc(100vw - 32px);z-index:9;visibility:hidden;width:max-content;overflow-wrap:anywhere}#toast.on{visibility:visible}
 @media(max-width:600px){#fac{flex-wrap:nowrap;overflow-x:auto}#fac .pill{flex:none;max-width:none}.row{grid-template-columns:112px minmax(0,1fr) 40px 40px;gap:6px}.cp{font-size:16px;padding:0 7px}}
 </style>
 <section id="res" aria-live="polite"><h2 id="ttl">資料載入中…</h2><p id="hint"></p>
-<div id="set"><label><input type="checkbox" id="use" checked>只顯示可申報的代碼</label><label for="fmt">點代碼時複製</label><select id="fmt"><option value="dot">E11.9</option><option value="nodot">E119</option><option value="zh">E11.9 中文名稱</option><option value="en">E11.9 English name</option></select></div>
+<div id="set"><label><input type="checkbox" id="use" checked>只顯示可申報的代碼</label><label for="fmt">點代碼時複製</label><select id="fmt"><option value="dot">E11.9</option><option value="nodot">E119</option><option value="zh">E11.9 中文名稱</option><option value="en">E11.9 English name</option><option value="all">E11.9 中文＋English</option></select><span class="tip">中文、英文名稱點一下，就能單獨複製</span></div>
 <div id="fac" class="chips"></div><ul id="list"></ul><button id="more" class="pill" hidden></button>
 <footer>資料：衛生福利部中央健康保險署「2023年版_中文版 ICD-10-CM/PCS（正式版）」診斷碼，115.08.27 更新，共 73,681 筆可申報代碼。縮寫、俗稱與科別、部位常用清單為另行整理，方便查找用；申報請依病歷記載與編碼指引確認。</footer></section></main>
 <div id="toast" role="status"></div>
@@ -946,8 +946,9 @@ function chips(){
   $('sys').innerHTML=[['fav','★ 我的常用'],['rec','最近複製'],['chr','常見慢性病']].concat(SYS.map(i=>[i,REG.find(g=>g.id===i).n])).map(([i,t])=>`<button class="pill" data-r="${i}" aria-pressed="${pressed(!$('q').value&&sec===i)}">${t}</button>`).join('');
   document.querySelectorAll('svg g[data-r]').forEach(g=>g.classList.toggle('on',!$('q').value&&g.dataset.r===sec));
 }
+const CP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>';
 function rowHtml(r,i){
-  return `<li><div class="row${i===cur?' cur':''}"><button class="cp" data-c="${r.c}" ${r.u===1?'':'disabled'} aria-label="複製 ${r.c}">${r.c}</button><button class="nm" data-o="${r.c}">${esc(r.z)}<small>${esc(r.e)}</small>${r.u===2?'<i>2014 年版舊碼，2023 年版已刪除</i>':r.u===0?'<i>分類標題，不可申報，點開選細碼</i>':''}</button><button class="ic${fav.includes(r.c)?' on':''}" data-f="${r.c}" ${r.u===1?'':'hidden'} aria-pressed="${pressed(fav.includes(r.c))}" aria-label="加入常用 ${r.c}">${fav.includes(r.c)?'★':'☆'}</button><button class="ic" data-o="${r.c}" aria-expanded="${pressed(open===r.c)}" aria-label="同類代碼 ${r.c}">${open===r.c?'−':'＋'}</button></div>${open===r.c?famHtml(r):''}</li>`;
+  return `<li><div class="row${i===cur?' cur':''}"><button class="cp" data-c="${r.c}" ${r.u===1?'':'disabled'} aria-label="複製 ${r.c}">${r.c}</button><div class="nm"><button class="tx zh" data-t="中文" data-n="${r.c}" title="複製中文名稱"><span>${esc(r.z)}</span>${CP}</button><button class="tx en" data-t="英文" data-n="${r.c}" title="複製英文名稱"><span lang="en">${esc(r.e)}</span>${CP}</button>${r.u===2?'<i>2014 年版舊碼，2023 年版已刪除</i>':r.u===0?'<i>分類標題，不可申報，按＋選細碼</i>':''}</div><button class="ic${fav.includes(r.c)?' on':''}" data-f="${r.c}" ${r.u===1?'':'hidden'} aria-pressed="${pressed(fav.includes(r.c))}" aria-label="加入常用 ${r.c}">${fav.includes(r.c)?'★':'☆'}</button><button class="ic" data-o="${r.c}" aria-expanded="${pressed(open===r.c)}" aria-label="同類代碼 ${r.c}">${open===r.c?'−':'＋'}</button></div>${open===r.c?famHtml(r):''}</li>`;
 }
 const parents=r=>{const a=[];for(let l=3;l<r.c.length;l++){const p=by[r.c.slice(0,l)];if(p&&p.c!==r.c&&!a.includes(p))a.push(p)}return a};
 function famHtml(r){
@@ -994,16 +995,20 @@ const G={s:side,e:enc,c:r=>r.k.slice(0,3)};
 const reset=()=>{F={};n=40;cur=-1;open=null};
 let tt;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
-function copy(c){
-  const r=by[c],f=$('fmt').value,s=f==='nodot'?r.k:f==='zh'?r.c+' '+r.z:f==='en'?r.c+' '+r.e:r.c;
+function put(s,msg){
   const old=()=>{const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.opacity=0;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok};
-  const done=ok=>toast(ok?`已複製 ${s}`:`無法自動複製，請手動選取 ${s}`);
+  const done=ok=>toast(ok?msg:`無法自動複製，請手動選取 ${s}`);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(()=>done(true),()=>done(old()));else done(old());
-  rec=[c].concat(rec.filter(x=>x!==c)).slice(0,30);save('rec',rec);
+}
+const used=c=>{if(by[c]){rec=[c].concat(rec.filter(x=>x!==c)).slice(0,30);save('rec',rec)}};
+function copy(c){
+  const r=by[c],f=$('fmt').value,s=f==='nodot'?r.k:f==='zh'?r.c+' '+r.z:f==='en'?r.c+' '+r.e:f==='all'?r.c+' '+r.z+' '+r.e:r.c;
+  put(s,`已複製 ${s}`);used(c);
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button,svg g[data-r]');if(!b)return;const d=b.dataset;
   if(d.c)copy(d.c);
+  else if(d.t){const s=b.querySelector('span').textContent;put(s,`已複製${d.t}：${s}`);used(d.n)}
   else if(d.f){fav=fav.includes(d.f)?fav.filter(x=>x!==d.f):fav.concat(d.f);save('fav',fav);draw()}
   else if(d.o){open=open===d.o?null:d.o;draw()}
   else if(d.q){$('q').value=d.q;reset();draw();scrollTo(0,0)}
